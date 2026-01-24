@@ -1,0 +1,11 @@
+template-file-path: deployment.yaml
+parameters:
+  KeyPairName: key
+  VPCId: vpc-06ae37537a71ebdf3
+  PublicSubnetId: subnet-0f8a06bdcd0f11a39
+  EC2Name: firstec2
+  ImageId: ami-0f65fc8c24ec8d2a1
+  InstanceType: t3.micro
+tags:
+  AppManagerCFNStackKey: >-
+    arn:aws:cloudformation:ap-northeast-1:485824810763:stack/compute-stack/17f62650-f6b0-11f0-994f-0e0c4b3d9193
