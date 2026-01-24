@@ -1,0 +1,60 @@
+AWSTemplateFormatVersion: '2010-09-09'
+Description: >
+  Compute Stack: Deploys public EC2 (bastion) and private EC2 instances. Public EC2 allows SSH via KeyPair. Private EC2 is accessed via bastion.
+
+Parameters:
+  PublicSubnetId:
+    Type: String
+    Description: Public Subnet ID from network stack
+
+  PrivateSubnetId:
+    Type: String
+    Description: Private Subnet ID from network stack
+
+  PublicSG:
+    Type: String
+    Description: Security Group ID for public EC2 (bastion)
+
+  PrivateSG:
+    Type: String
+    Description: Security Group ID for private EC2
+
+  KeyName:
+    Type: AWS::EC2::KeyPair::KeyName
+    Description: EC2 KeyPair for SSH into public EC2
+
+Resources:
+  PublicEC2:
+    Type: AWS::EC2::Instance
+    Properties:
+      InstanceType: t3.micro
+      KeyName: !Ref KeyName
+      ImageId: ami-019715e0d74f695be
+      SubnetId: !Ref PublicSubnetId
+      SecurityGroupIds:
+      - !Ref PublicSG
+      Tags:
+      - Key: Name
+        Value: public-ec2-bastion
+
+  PrivateEC2:
+    Type: AWS::EC2::Instance
+    Properties:
+      InstanceType: t3.micro
+      KeyName: !Ref KeyName # optional; usually SSH via bastion
+      ImageId: ami-019715e0d74f695be
+      SubnetId: !Ref PrivateSubnetId
+      SecurityGroupIds:
+      - !Ref PrivateSG
+      Tags:
+      - Key: Name
+        Value: private-ec2
+
+Outputs:
+  PublicEC2PublicIP:
+    Description: Public IP of the bastion host
+    Value: !GetAtt PublicEC2.PublicIp
+
+  PrivateEC2PrivateIP:
+    Description: Private IP of the private EC2
+    Value: !GetAtt PrivateEC2.PrivateIp

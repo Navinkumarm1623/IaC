@@ -1,0 +1,53 @@
+AWSTemplateFormatVersion: '2010-09-09'
+Description: Security Groups Stack for public and private EC2 instances. Public EC2 allows SSH from anywhere. Private EC2 allows SSH only from public EC2.
+
+Parameters:
+  VpcId:
+    Type: String
+    Description: VPC ID from the network stack
+
+Resources:
+  PublicEC2SG:
+    Type: AWS::EC2::SecurityGroup
+    Properties:
+      GroupDescription: Allow SSH from anywhere
+      VpcId: !Ref VpcId
+      SecurityGroupIngress:
+      - IpProtocol: tcp
+        FromPort: 22
+        ToPort: 22
+        CidrIp: 0.0.0.0/0
+      - IpProtocol: tcp
+        FromPort: 80
+        ToPort: 80
+        CidrIp: 0.0.0.0/0
+      - IpProtocol: tcp
+        FromPort: 443
+        ToPort: 443
+        CidrIp: 0.0.0.0/0
+      Tags:
+      - Key: Name
+        Value: public-ec2-sg
+
+  PrivateEC2SG:
+    Type: AWS::EC2::SecurityGroup
+    Properties:
+      GroupDescription: Allow SSH only from Public EC2 SG
+      VpcId: !Ref VpcId
+      SecurityGroupIngress:
+      - IpProtocol: tcp
+        FromPort: 22
+        ToPort: 22
+        SourceSecurityGroupId: !Ref PublicEC2SG
+      Tags:
+      - Key: Name
+        Value: private-ec2-sg
+
+Outputs:
+  PublicSG:
+    Description: Security Group ID for public EC2
+    Value: !Ref PublicEC2SG
+
+  PrivateSG:
+    Description: Security Group ID for private EC2
+    Value: !Ref PrivateEC2SG
